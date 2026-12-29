@@ -20,6 +20,34 @@
   --on-glow: rgba(46, 204, 113, .05);
   --on-line: rgba(46, 204, 113, .55);
   --mask: rgba(0, 0, 0, .55);
+
+  /* ===== 布局档位 =====
+     所有跟"屏幕大小"有关的尺寸都收在这一组变量里，下面的 @media 分档只改变量，
+     不再散落各处写死数值。好处：全屏模式改变视口后，同一套档位自动重新命中，
+     不需要为全屏单独维护第二套布局。 */
+  --page-max: 1080px;      /* 内容区最大宽度 */
+  --page-pad: 16px;        /* 内容区左右留白 */
+  --card-min: 240px;       /* 网格最小列宽 → 决定一行放几张卡 */
+  --card-h: 106px;         /* 卡片最小高度 */
+  --gap: 14px;             /* 卡片间距 */
+  --power-w: 96px;         /* 右半电源热区宽度 */
+  --touch-add: 0px;        /* 触摸设备额外加宽热区，与分辨率档叠加而非互相覆盖 */
+  --sw-w: 60px;            /* 开关宽 */
+  --sw-h: 34px;            /* 开关高 */
+  --sw-ball: 26px;         /* 开关圆球直径 */
+  --sw-travel: 26px;       /* 圆球行程 */
+  --sw-inset: 4px;         /* 圆球上下左右内边距 */
+  --base-font: 14px;
+  --name-font: 15px;
+  --sub-font: 12px;
+  --badge-font: 11px;
+  --drawer-w: 420px;
+  --tab-pad: 7px 16px;
+  --top-pad: 12px 16px;
+  --main-pad: 14px 16px;
+  --btn-pad: 7px 14px;
+  --input-pad: 7px 10px;
+  --qr-size: 240px;
 }
 
 /* 白天：白底 + 加深的绿。--on 必须比夜间深，否则白底上的绿字看不清 */
@@ -59,7 +87,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  font: var(--base-font)/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   transition: background .18s, color .18s;
 }
@@ -73,16 +101,16 @@ h3 { font-size: 15px; font-weight: 500; margin: 0 0 10px; }
 .topbar {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; padding: 12px 16px;
+  gap: 12px; padding: var(--top-pad); flex-wrap: wrap;
   background: var(--surface); border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: var(--name-font); }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--off); }
 .dot.on { background: var(--on); }
 .dot.err { background: var(--danger); }
 .topbar-right { display: flex; align-items: center; gap: 10px; }
 
-main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+main { max-width: var(--page-max); margin: 0 auto; padding: var(--page-pad); }
 
 /* 卡片与通用件 */
 .card {
@@ -91,7 +119,8 @@ main { max-width: 1080px; margin: 0 auto; padding: 16px; }
 }
 .btn {
   border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
-  border-radius: 8px; padding: 7px 14px; cursor: pointer; font-size: 13px;
+  border-radius: 8px; padding: var(--btn-pad, 7px 14px); cursor: pointer;
+  font-size: var(--sub-font);
   font-family: inherit; transition: background .15s, border-color .15s;
 }
 .btn:hover { border-color: var(--muted); }
@@ -103,7 +132,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 16px; }
 
 input[type="text"], input[type="time"], input[type="number"], select {
   background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
-  border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px;
+  border-radius: 8px; padding: var(--input-pad, 7px 10px); font: inherit; font-size: var(--sub-font);
 }
 input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px solid var(--primary); }
 
@@ -113,7 +142,7 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
 .login-card { max-width: 420px; margin: 40px auto; text-align: center; }
 .qr-box { display: flex; justify-content: center; margin: 18px 0; }
 .qr-frame {
-  width: 240px; height: 240px; display: flex; align-items: center; justify-content: center;
+  width: var(--qr-size); height: var(--qr-size); display: flex; align-items: center; justify-content: center;
   background: #fff; border-radius: var(--radius); padding: 8px;
 }
 .qr-frame svg, .qr-frame img { width: 100%; height: 100%; display: block; }
@@ -122,27 +151,28 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
 .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
 .tab {
   border: 1px solid transparent; background: transparent; color: var(--muted);
-  padding: 7px 16px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 14px;
+  padding: var(--tab-pad); border-radius: 8px; cursor: pointer; font: inherit; font-size: var(--base-font);
 }
 .tab.active { background: var(--surface); border-color: var(--line); color: var(--text); }
 .tabpane { display: none; }
 .tabpane.active { display: block; }
 
-.toolbar { display: flex; gap: 16px; margin-bottom: 12px; padding: 0 2px; }
+/* 筛选项多，窄屏必须能换行，否则会横向溢出把整页撑出滚动条 */
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; padding: 0 2px; }
 
 /* 设备分组与卡片 */
 .group-title {
   font-size: 13px; color: var(--muted); margin: 18px 0 8px;
   padding-bottom: 6px; border-bottom: 1px solid var(--line);
 }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr)); gap: var(--gap); }
 
 /* 设备磁贴：左右两个独立热区。
    左半（.dev-main）进详情，右半（.dev-power）开关电源——
    车机上两个目标左右分开，比原来一个开关加一片模糊热区更不容易点错。 */
 .dev-card {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  display: flex; align-items: stretch; overflow: hidden; min-height: 106px;
+  display: flex; align-items: stretch; overflow: hidden; min-height: var(--card-h);
   transition: background .15s, border-color .15s;
 }
 .dev-card.offline { opacity: .55; }
@@ -157,7 +187,7 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
 /* 左半边：设备信息 */
 .dev-main {
   flex: 1; min-width: 0;
-  padding: 14px 16px;
+  padding: var(--main-pad, 14px 16px);
   display: flex; flex-direction: column; justify-content: center; gap: 6px;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
@@ -166,7 +196,7 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
 
 /* 右半边：电源。整块都是按钮，不再只依赖那个小开关 */
 .dev-power {
-  flex: none; width: 96px;
+  flex: none; width: calc(var(--power-w) + var(--touch-add));
   display: flex; align-items: center; justify-content: center;
   border-left: 1px solid var(--line);
   cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -180,23 +210,25 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
 .dev-power.na:active { background: transparent; }
 
 .dev-name {
-  font-weight: 500; font-size: 15px; line-height: 1.32;
+  font-weight: 500; font-size: var(--name-font); line-height: 1.32;
   /* 长名字最多两行，超出省略，避免把卡片撑得高矮不一 */
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.dev-sub { font-size: 12px; color: var(--muted); }
+.dev-sub { font-size: var(--sub-font); color: var(--muted); }
 .dev-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.dev-room { font-size: 12px; color: var(--muted); }
-.dev-metric { font-size: 12px; color: var(--primary); }
-.badge { font-size: 11px; color: var(--muted); }
+.dev-room { font-size: var(--sub-font); color: var(--muted); }
+.dev-metric { font-size: var(--sub-font); color: var(--primary); }
+.badge { font-size: var(--badge-font, 11px); color: var(--muted); }
 .badge.on { color: var(--on); }
-.na-text { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.4; }
+.na-text { font-size: var(--badge-font, 11px); color: var(--muted); text-align: center; line-height: 1.4; }
 
-/* 开关：车机上手指落点误差大，44×24 基本点不准，放大到 60×34 */
+/* 开关：车机上手指落点误差大，44×24 基本点不准。
+   整套尺寸由布局档位变量驱动，圆角用 999px 避免 calc(var()/2) 的老 WebView 兼容问题。
+   分档时必须保持 --sw-w - 2*--sw-inset - --sw-ball == --sw-travel，否则开了之后球会越界。 */
 .switch {
-  position: relative; width: 60px; height: 34px; flex: none;
-  border-radius: 17px; border: none; background: var(--off); cursor: pointer;
+  position: relative; width: var(--sw-w); height: var(--sw-h); flex: none;
+  border-radius: 999px; border: none; background: var(--off); cursor: pointer;
   transition: background .18s;
   /* 触摸设备按下时会闪一块灰色高亮，在深色主题上很难看 */
   -webkit-tap-highlight-color: transparent;
@@ -204,13 +236,13 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
   touch-action: manipulation;
 }
 .switch::after {
-  content: ""; position: absolute; top: 4px; left: 4px;
-  width: 26px; height: 26px; border-radius: 50%; background: #fff;
+  content: ""; position: absolute; top: var(--sw-inset); left: var(--sw-inset);
+  width: var(--sw-ball); height: var(--sw-ball); border-radius: 50%; background: #fff;
   transition: transform .18s;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
 }
 .switch.on { background: var(--on); }
-.switch.on::after { transform: translateX(26px); }
+.switch.on::after { transform: translateX(var(--sw-travel)); }
 .switch:disabled { cursor: default; opacity: .5; }
 /* 车机上没有 hover，按下必须立刻有反馈，否则不知道点到没 */
 .switch:active { filter: brightness(1.25); }
@@ -229,7 +261,7 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
    （那边是左右分栏的电源卡，结构和场景卡完全不同） */
 .scene-card {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 16px; min-height: 106px;
+  padding: 16px; min-height: var(--card-h);
   display: flex; flex-direction: column; justify-content: center; gap: 8px;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: border-color .15s, background .15s;
@@ -247,7 +279,7 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
   background: var(--mask); z-index: 30;
 }
 .drawer {
-  position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100%);
+  position: fixed; top: 0; right: 0; bottom: 0; width: var(--drawer-w); max-width: 100%;
   background: var(--surface); border-left: 1px solid var(--line); z-index: 31;
   display: flex; flex-direction: column;
 }
@@ -278,27 +310,140 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 }
 .toast.err { border-color: var(--danger); color: var(--danger); }
 
-/* 触摸设备（车机、横屏手机）再放大一档：屏幕够宽，但离眼睛远，
-   行驶中还有抖动，有效落点比数字上小得多。
-   限定 561px 以上——手机竖屏本来就一列两张，再放大反而挤。 */
-@media (pointer: coarse) and (min-width: 561px) {
-  .grid { grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 16px; }
-  .dev-card { min-height: 122px; }
-  .dev-main { padding: 16px 18px; gap: 8px; }
-  .dev-name { font-size: 16px; }
-  .dev-power { width: 110px; }
-  .switch { width: 68px; height: 40px; border-radius: 20px; }
-  .switch::after { top: 5px; left: 5px; width: 30px; height: 30px; }
-  .switch.on::after { transform: translateX(28px); }
+/* ===================== 分辨率自适应档位 =====================
+   只改 :root 上的布局变量，所有组件统一消费，不写第二套样式。
+   全屏模式改变的是视口尺寸，所以下面这些断点在全屏下会自动重新命中——
+   这就是"全屏也要按分辨率自适应"的实现方式，无需 JS 参与布局。
+
+   顺序有讲究：同为 :root 特异性，后出现的档位覆盖前面的。
+   窄屏 → 触控基线 → 逐级放宽的分辨率档 → 矮屏紧凑档。 */
+
+/* 手机竖屏：一列两张，右半区必须收窄，否则名字被挤没 */
+@media (max-width: 560px) {
+  :root {
+    --page-max: 100%; --page-pad: 10px;
+    --card-min: 158px; --card-h: 96px; --gap: 10px;
+    --power-w: 80px;
+    --sw-w: 52px; --sw-h: 30px; --sw-ball: 22px; --sw-travel: 22px; --sw-inset: 4px;
+    --name-font: 14px; --sub-font: 11px; --badge-font: 10px;
+    --drawer-w: 100%; --tab-pad: 6px 10px; --top-pad: 10px 12px;
+    --main-pad: 12px; --qr-size: 200px;
+  }
+  /* 顶栏在手机上放不下"更新时刻 + 4 个按钮"，先藏最不重要的那个 */
+  #updated { display: none; }
+  .topbar-right { gap: 6px; }
 }
 
-@media (max-width: 560px) {
-  .grid { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); }
-  /* 窄屏一列两张，右半边占 96px 会挤掉名字，收窄到 80px */
-  .dev-power { width: 80px; }
-  .dev-main { padding: 12px; }
-  .drawer { width: 100%; }
+/* 触摸设备（车机、横屏手机）：离眼远、有抖动，有效落点比数字上小得多。
+   限定 561px 以上——手机竖屏本来就一列两张，再放大反而挤。
+   只给"增量"（--touch-add）和 561~1279 区间的列宽，不再写死一套尺寸：
+   分辨率档不定义 --touch-add，所以宽屏车机的热区也能在档位基础上继续加大。 */
+@media (pointer: coarse) and (min-width: 561px) {
+  :root {
+    --card-min: 268px; --touch-add: 16px;
+    --name-font: 16px;
+  }
 }
+
+/* 断点按"视口宽度"取，比标称分辨率低 80~160px：
+   浏览器窗口有边框/滚动条，最大化时视口常比屏幕窄 16~40px，
+   用 1280/1600/1920 这种整数会让 1600 的屏落到 1280 档。 */
+@media (min-width: 1200px) {
+  :root {
+    --page-max: 1240px; --page-pad: 20px;
+    --card-min: 264px; --card-h: 116px; --gap: 16px;
+    --power-w: 108px;
+    --sw-w: 64px; --sw-h: 36px; --sw-ball: 28px; --sw-travel: 28px; --sw-inset: 4px;
+    --base-font: 15px; --name-font: 16px; --sub-font: 13px; --badge-font: 12px;
+    --drawer-w: 480px; --tab-pad: 8px 18px; --top-pad: 14px 20px;
+    --main-pad: 16px 18px; --btn-pad: 8px 16px; --input-pad: 8px 12px; --qr-size: 260px;
+  }
+}
+
+@media (min-width: 1520px) {
+  :root {
+    --page-max: 1520px; --page-pad: 24px;
+    --card-min: 284px; --card-h: 124px; --gap: 18px;
+    --power-w: 116px;
+    --sw-w: 68px; --sw-h: 40px; --sw-ball: 30px; --sw-travel: 28px; --sw-inset: 5px;
+    --name-font: 17px; --sub-font: 13px; --badge-font: 12px;
+    --drawer-w: 520px; --tab-pad: 9px 20px; --top-pad: 16px 24px;
+    --main-pad: 18px 20px; --btn-pad: 9px 18px; --input-pad: 9px 13px; --qr-size: 280px;
+  }
+}
+
+@media (min-width: 1840px) {
+  :root {
+    --page-max: 1840px; --page-pad: 28px;
+    --card-min: 304px; --card-h: 132px; --gap: 20px;
+    --power-w: 124px;
+    --sw-w: 74px; --sw-h: 42px; --sw-ball: 32px; --sw-travel: 32px; --sw-inset: 5px;
+    --base-font: 16px; --name-font: 18px; --sub-font: 14px; --badge-font: 13px;
+    --drawer-w: 560px; --tab-pad: 10px 24px; --top-pad: 18px 28px;
+    --main-pad: 20px 22px; --btn-pad: 10px 20px; --input-pad: 10px 14px; --qr-size: 300px;
+  }
+}
+
+@media (min-width: 2400px) {
+  :root {
+    --page-max: 2320px; --page-pad: 36px;
+    --card-min: 340px; --card-h: 148px; --gap: 24px;
+    --power-w: 140px;
+    --sw-w: 82px; --sw-h: 48px; --sw-ball: 36px; --sw-travel: 34px; --sw-inset: 6px;
+    --base-font: 18px; --name-font: 20px; --sub-font: 15px; --badge-font: 14px;
+    --drawer-w: 640px; --tab-pad: 12px 28px; --top-pad: 20px 36px;
+    --main-pad: 22px 26px; --btn-pad: 12px 24px; --input-pad: 12px 16px; --qr-size: 340px;
+  }
+}
+
+/* 超宽带鱼屏：理想 i6 / L9 Livis 的 29 英寸 6K 全景屏（约 5:1），
+   物理横向约 6K、纵向约 1K；车机浏览器若按 DPR 2 上报，CSS 视口约 3000×540。
+   用 min-aspect-ratio 精准识别，避免 3840×2160 这类 16:9 的 4K 桌面误入。
+   关键是 --page-max 去掉上限：否则 6048 宽的屏两侧各留近 1900px 黑边。 */
+@media (min-width: 2400px) and (min-aspect-ratio: 5/2) {
+  :root {
+    --page-max: none; --page-pad: 32px;
+    --card-min: 380px; --card-h: 136px; --gap: 22px;
+    --power-w: 150px;
+    --sw-w: 82px; --sw-h: 48px; --sw-ball: 36px; --sw-travel: 34px; --sw-inset: 6px;
+    --base-font: 18px; --name-font: 20px; --sub-font: 15px; --badge-font: 14px;
+    --drawer-w: 720px; --tab-pad: 12px 28px; --top-pad: 16px 32px;
+    --main-pad: 20px 24px; --btn-pad: 12px 24px; --input-pad: 12px 16px; --qr-size: 340px;
+    --group-col: 560px; --group-card-min: 250px;
+  }
+  /* 带鱼屏的正确打开方式：房间分组横向分栏，每栏里再排 2 列设备。
+     否则每组只有 2~3 台设备却独占一整行，屏再宽也是大片空白。 */
+  #device-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--group-col), 1fr));
+    gap: var(--gap); align-items: start;
+  }
+  #device-groups .grid {
+    grid-template-columns: repeat(auto-fill, minmax(var(--group-card-min), 1fr));
+    gap: 10px;
+  }
+  .group-title { margin-top: 0; }
+}
+
+/* 矮屏（车机横屏常见 1920×720、平板横屏）：竖向空间比横向金贵，
+   压低卡片高度和上下留白，让一屏能多塞一行设备。放在最后覆盖宽度档。 */
+@media (max-height: 780px) {
+  :root {
+    --card-h: 100px; --gap: 12px; --page-pad: 12px; --top-pad: 8px 20px;
+    --main-pad: 12px 16px; --group-gap: 10px;
+  }
+}
+.group-title { margin-top: var(--group-gap, 18px); }
+
+/* ===================== 全屏模式 =====================
+   Fullscreen API 让 <html> 成为全屏元素，视口随之变成屏幕分辨率，
+   上面的宽度/高度断点照常生效；这里只做"铺满"和 UA 底色兜底。 */
+html[data-fs="1"] { --page-max: none; }
+html:fullscreen { background: var(--bg); }
+html:-webkit-full-screen { background: var(--bg); }
+/* 全屏下顶栏贴边、按钮给足触控面积，避免内容铺满后顶栏显得局促 */
+html[data-fs="1"] .topbar { padding-left: var(--page-pad); padding-right: var(--page-pad); }
+html[data-fs="1"] #btn-fullscreen { border-color: var(--primary); color: var(--primary); }
 
 /* 口令闸门：覆盖全屏，用 top/right/bottom/left 而非 inset 简写，
    老车机 WebView（Chrome <87）不认 inset 会让遮罩塌成一团 */

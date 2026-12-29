@@ -294,9 +294,13 @@ function renderDevices() {
     return;
   }
 
+  // 每组包一层 .device-group：普通分辨率下是普通块，超宽带鱼屏下由 CSS
+  // 把分组变成横向分栏，避免"每组 2~3 台设备却占满一整行 14 列"的浪费。
   box.innerHTML = Array.from(groups.entries()).map(([key, list]) => `
-    <div class="group-title">${esc(key)}</div>
-    <div class="grid">${list.map(deviceCard).join("")}</div>
+    <section class="device-group">
+      <div class="group-title">${esc(key)}</div>
+      <div class="grid">${list.map(deviceCard).join("")}</div>
+    </section>
   `).join("");
 
   bindGridEvents();
@@ -720,6 +724,58 @@ document.querySelectorAll(".tab").forEach((el) => {
     $(`pane-${el.dataset.tab}`).classList.add("active");
   });
 });
+
+/* ---------- 全屏 ---------- */
+
+/* 车机老 WebView 往往只有 webkit 前缀版本的 Fullscreen API，
+   方法名、事件名都是两套，少接一套就会出现"按钮点了没反应"或
+   "按 Esc 退出了按钮还写着退出全屏"。
+   布局不在这里算：全屏改变视口后由 CSS 的分辨率档位自动重新命中。 */
+function fsRoot() { return document.documentElement; }
+
+function fsElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+
+function fsSupported() {
+  const r = fsRoot();
+  return !!(r.requestFullscreen || r.webkitRequestFullscreen);
+}
+
+function syncFullscreenButton() {
+  const on = !!fsElement();
+  const btn = $("btn-fullscreen");
+  btn.textContent = on ? "退出全屏" : "全屏";
+  btn.title = on ? "退出全屏（也可按 Esc）" : "全屏显示";
+  // 让 CSS 知道当前处于全屏态，用来把内容区铺满
+  fsRoot().setAttribute("data-fs", on ? "1" : "0");
+}
+
+async function toggleFullscreen() {
+  const r = fsRoot();
+  try {
+    let p;
+    if (fsElement()) {
+      p = document.exitFullscreen ? document.exitFullscreen()
+        : document.webkitExitFullscreen();
+    } else {
+      p = r.requestFullscreen ? r.requestFullscreen()
+        : r.webkitRequestFullscreen();
+    }
+    // 新版返回 Promise，老 webkit 版返回 undefined
+    if (p && p.catch) await p;
+  } catch (err) {
+    toast("浏览器未允许全屏，请检查站点权限", true);
+  }
+  syncFullscreenButton();
+}
+
+$("btn-fullscreen").addEventListener("click", toggleFullscreen);
+document.addEventListener("fullscreenchange", syncFullscreenButton);
+document.addEventListener("webkitfullscreenchange", syncFullscreenButton);
+// 不支持就藏起来，别留一个点了没反应的按钮
+if (!fsSupported()) $("btn-fullscreen").hidden = true;
+syncFullscreenButton();
 
 /* ---------- 主题 ---------- */
 
