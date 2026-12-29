@@ -44,10 +44,21 @@
   --drawer-w: 420px;
   --tab-pad: 7px 16px;
   --top-pad: 12px 16px;
-  --main-pad: 14px 16px;
+  --main-pad-y: 14px;
+  --main-pad-x: 16px;
   --btn-pad: 7px 14px;
   --input-pad: 7px 10px;
   --qr-size: 240px;
+
+  /* 全屏态卡片缩放因子：1 = 原尺寸，1.5 = 放大 50%。
+     只作用于卡片系统，放在组件里做 calc(原值 * var(--fs-scale))，
+     不直接覆盖同名变量（自定义属性引用自身会形成循环依赖，值会失效）。 */
+  --fs-scale: 1;
+
+  /* 顶栏专用字号：按分辨率档的 --name-font 自动跟随，基准翻倍。
+     6K 高分屏上品牌从 20px → 40px、按钮从 15px → 40px，
+     顶栏按钮的触控面积也一起按此变量放大。 */
+  --top-font: calc(var(--name-font) * 2);
 }
 
 /* 白天：白底 + 加深的绿。--on 必须比夜间深，否则白底上的绿字看不清 */
@@ -101,14 +112,28 @@ h3 { font-size: 15px; font-weight: 500; margin: 0 0 10px; }
 .topbar {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; padding: var(--top-pad); flex-wrap: wrap;
+  gap: calc(var(--top-font) * .6); padding: var(--top-pad); flex-wrap: wrap;
   background: var(--surface); border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 8px; font-size: var(--name-font); }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--off); }
+.brand {
+  display: flex; align-items: center;
+  gap: calc(var(--top-font) * .3); font-size: var(--top-font);
+}
+.dot {
+  width: calc(var(--top-font) * .45); height: calc(var(--top-font) * .45);
+  border-radius: 50%; background: var(--off);
+}
 .dot.on { background: var(--on); }
 .dot.err { background: var(--danger); }
-.topbar-right { display: flex; align-items: center; gap: 10px; }
+.topbar-right { display: flex; align-items: center; gap: calc(var(--top-font) * .5); }
+/* 顶栏文字统一放大，包含 #updated（原来吃 .small 的写死 12px）与所有按钮。
+   不改全局 .small / .btn，避免影响表单、抽屉和列表里的同类元素。 */
+.topbar .small { font-size: var(--top-font); }
+.topbar .btn {
+  font-size: var(--top-font);
+  padding: calc(var(--top-font) * .4) calc(var(--top-font) * .7);
+  border-radius: calc(var(--top-font) * .35);
+}
 
 main { max-width: var(--page-max); margin: 0 auto; padding: var(--page-pad); }
 
@@ -136,7 +161,10 @@ input[type="text"], input[type="time"], input[type="number"], select {
 }
 input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px solid var(--primary); }
 
-.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.check {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: calc(13px * var(--fs-scale)); color: var(--muted); cursor: pointer;
+}
 
 /* 登录 */
 .login-card { max-width: 420px; margin: 40px auto; text-align: center; }
@@ -151,7 +179,8 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
 .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
 .tab {
   border: 1px solid transparent; background: transparent; color: var(--muted);
-  padding: var(--tab-pad); border-radius: 8px; cursor: pointer; font: inherit; font-size: var(--base-font);
+  padding: var(--tab-pad); border-radius: 8px; cursor: pointer; font: inherit;
+  font-size: calc(var(--base-font) * var(--fs-scale));
 }
 .tab.active { background: var(--surface); border-color: var(--line); color: var(--text); }
 .tabpane { display: none; }
@@ -162,17 +191,22 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
 
 /* 设备分组与卡片 */
 .group-title {
-  font-size: 13px; color: var(--muted); margin: 18px 0 8px;
+  font-size: calc(13px * var(--fs-scale)); color: var(--muted); margin: 18px 0 8px;
   padding-bottom: 6px; border-bottom: 1px solid var(--line);
 }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr)); gap: var(--gap); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--card-min) * var(--fs-scale)), 1fr));
+  gap: calc(var(--gap) * var(--fs-scale));
+}
 
 /* 设备磁贴：左右两个独立热区。
    左半（.dev-main）进详情，右半（.dev-power）开关电源——
    车机上两个目标左右分开，比原来一个开关加一片模糊热区更不容易点错。 */
 .dev-card {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  display: flex; align-items: stretch; overflow: hidden; min-height: var(--card-h);
+  display: flex; align-items: stretch; overflow: hidden;
+  min-height: calc(var(--card-h) * var(--fs-scale));
   transition: background .15s, border-color .15s;
 }
 .dev-card.offline { opacity: .55; }
@@ -187,8 +221,9 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
 /* 左半边：设备信息 */
 .dev-main {
   flex: 1; min-width: 0;
-  padding: var(--main-pad, 14px 16px);
-  display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  padding: calc(var(--main-pad-y) * var(--fs-scale)) calc(var(--main-pad-x) * var(--fs-scale));
+  display: flex; flex-direction: column; justify-content: center;
+  gap: calc(6px * var(--fs-scale));
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .dev-main:active { background: var(--surface-2); }
@@ -196,7 +231,7 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
 
 /* 右半边：电源。整块都是按钮，不再只依赖那个小开关 */
 .dev-power {
-  flex: none; width: calc(var(--power-w) + var(--touch-add));
+  flex: none; width: calc((var(--power-w) + var(--touch-add)) * var(--fs-scale));
   display: flex; align-items: center; justify-content: center;
   border-left: 1px solid var(--line);
   cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -210,24 +245,30 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
 .dev-power.na:active { background: transparent; }
 
 .dev-name {
-  font-weight: 500; font-size: var(--name-font); line-height: 1.32;
+  font-weight: 500; font-size: calc(var(--name-font) * var(--fs-scale)); line-height: 1.32;
   /* 长名字最多两行，超出省略，避免把卡片撑得高矮不一 */
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.dev-sub { font-size: var(--sub-font); color: var(--muted); }
-.dev-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.dev-room { font-size: var(--sub-font); color: var(--muted); }
-.dev-metric { font-size: var(--sub-font); color: var(--primary); }
-.badge { font-size: var(--badge-font, 11px); color: var(--muted); }
+.dev-sub { font-size: calc(var(--sub-font) * var(--fs-scale)); color: var(--muted); }
+.dev-tags { display: flex; flex-wrap: wrap; gap: calc(6px * var(--fs-scale)); }
+.dev-room { font-size: calc(var(--sub-font) * var(--fs-scale)); color: var(--muted); }
+.dev-metric { font-size: calc(var(--sub-font) * var(--fs-scale)); color: var(--primary); }
+.badge { font-size: calc(var(--badge-font) * var(--fs-scale)); color: var(--muted); }
 .badge.on { color: var(--on); }
-.na-text { font-size: var(--badge-font, 11px); color: var(--muted); text-align: center; line-height: 1.4; }
+.na-text {
+  font-size: calc(var(--badge-font) * var(--fs-scale));
+  color: var(--muted); text-align: center; line-height: 1.4;
+}
 
 /* 开关：车机上手指落点误差大，44×24 基本点不准。
    整套尺寸由布局档位变量驱动，圆角用 999px 避免 calc(var()/2) 的老 WebView 兼容问题。
    分档时必须保持 --sw-w - 2*--sw-inset - --sw-ball == --sw-travel，否则开了之后球会越界。 */
 .switch {
-  position: relative; width: var(--sw-w); height: var(--sw-h); flex: none;
+  position: relative;
+  width: calc(var(--sw-w) * var(--fs-scale));
+  height: calc(var(--sw-h) * var(--fs-scale));
+  flex: none;
   border-radius: 999px; border: none; background: var(--off); cursor: pointer;
   transition: background .18s;
   /* 触摸设备按下时会闪一块灰色高亮，在深色主题上很难看 */
@@ -236,13 +277,16 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
   touch-action: manipulation;
 }
 .switch::after {
-  content: ""; position: absolute; top: var(--sw-inset); left: var(--sw-inset);
-  width: var(--sw-ball); height: var(--sw-ball); border-radius: 50%; background: #fff;
+  content: ""; position: absolute;
+  top: calc(var(--sw-inset) * var(--fs-scale)); left: calc(var(--sw-inset) * var(--fs-scale));
+  width: calc(var(--sw-ball) * var(--fs-scale));
+  height: calc(var(--sw-ball) * var(--fs-scale));
+  border-radius: 50%; background: #fff;
   transition: transform .18s;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
 }
 .switch.on { background: var(--on); }
-.switch.on::after { transform: translateX(var(--sw-travel)); }
+.switch.on::after { transform: translateX(calc(var(--sw-travel) * var(--fs-scale))); }
 .switch:disabled { cursor: default; opacity: .5; }
 /* 车机上没有 hover，按下必须立刻有反馈，否则不知道点到没 */
 .switch:active { filter: brightness(1.25); }
@@ -261,8 +305,10 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
    （那边是左右分栏的电源卡，结构和场景卡完全不同） */
 .scene-card {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 16px; min-height: var(--card-h);
-  display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  padding: calc(16px * var(--fs-scale));
+  min-height: calc(var(--card-h) * var(--fs-scale));
+  display: flex; flex-direction: column; justify-content: center;
+  gap: calc(8px * var(--fs-scale));
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: border-color .15s, background .15s;
 }
@@ -327,7 +373,9 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     --sw-w: 52px; --sw-h: 30px; --sw-ball: 22px; --sw-travel: 22px; --sw-inset: 4px;
     --name-font: 14px; --sub-font: 11px; --badge-font: 10px;
     --drawer-w: 100%; --tab-pad: 6px 10px; --top-pad: 10px 12px;
-    --main-pad: 12px; --qr-size: 200px;
+    /* 手机竖屏顶栏放不下翻倍的字号，这里降到 1.5 倍避免挤成三行 */
+    --top-font: calc(var(--name-font) * 1.5);
+    --main-pad-y: 12px; --main-pad-x: 12px; --qr-size: 200px;
   }
   /* 顶栏在手机上放不下"更新时刻 + 4 个按钮"，先藏最不重要的那个 */
   #updated { display: none; }
@@ -356,7 +404,8 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     --sw-w: 64px; --sw-h: 36px; --sw-ball: 28px; --sw-travel: 28px; --sw-inset: 4px;
     --base-font: 15px; --name-font: 16px; --sub-font: 13px; --badge-font: 12px;
     --drawer-w: 480px; --tab-pad: 8px 18px; --top-pad: 14px 20px;
-    --main-pad: 16px 18px; --btn-pad: 8px 16px; --input-pad: 8px 12px; --qr-size: 260px;
+    --main-pad-y: 16px; --main-pad-x: 18px;
+    --btn-pad: 8px 16px; --input-pad: 8px 12px; --qr-size: 260px;
   }
 }
 
@@ -368,7 +417,8 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     --sw-w: 68px; --sw-h: 40px; --sw-ball: 30px; --sw-travel: 28px; --sw-inset: 5px;
     --name-font: 17px; --sub-font: 13px; --badge-font: 12px;
     --drawer-w: 520px; --tab-pad: 9px 20px; --top-pad: 16px 24px;
-    --main-pad: 18px 20px; --btn-pad: 9px 18px; --input-pad: 9px 13px; --qr-size: 280px;
+    --main-pad-y: 18px; --main-pad-x: 20px;
+    --btn-pad: 9px 18px; --input-pad: 9px 13px; --qr-size: 280px;
   }
 }
 
@@ -380,7 +430,8 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     --sw-w: 74px; --sw-h: 42px; --sw-ball: 32px; --sw-travel: 32px; --sw-inset: 5px;
     --base-font: 16px; --name-font: 18px; --sub-font: 14px; --badge-font: 13px;
     --drawer-w: 560px; --tab-pad: 10px 24px; --top-pad: 18px 28px;
-    --main-pad: 20px 22px; --btn-pad: 10px 20px; --input-pad: 10px 14px; --qr-size: 300px;
+    --main-pad-y: 20px; --main-pad-x: 22px;
+    --btn-pad: 10px 20px; --input-pad: 10px 14px; --qr-size: 300px;
   }
 }
 
@@ -392,7 +443,8 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     --sw-w: 82px; --sw-h: 48px; --sw-ball: 36px; --sw-travel: 34px; --sw-inset: 6px;
     --base-font: 18px; --name-font: 20px; --sub-font: 15px; --badge-font: 14px;
     --drawer-w: 640px; --tab-pad: 12px 28px; --top-pad: 20px 36px;
-    --main-pad: 22px 26px; --btn-pad: 12px 24px; --input-pad: 12px 16px; --qr-size: 340px;
+    --main-pad-y: 22px; --main-pad-x: 26px;
+    --btn-pad: 12px 24px; --input-pad: 12px 16px; --qr-size: 340px;
   }
 }
 
@@ -408,19 +460,21 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     --sw-w: 82px; --sw-h: 48px; --sw-ball: 36px; --sw-travel: 34px; --sw-inset: 6px;
     --base-font: 18px; --name-font: 20px; --sub-font: 15px; --badge-font: 14px;
     --drawer-w: 720px; --tab-pad: 12px 28px; --top-pad: 16px 32px;
-    --main-pad: 20px 24px; --btn-pad: 12px 24px; --input-pad: 12px 16px; --qr-size: 340px;
+    --main-pad-y: 20px; --main-pad-x: 24px;
+    --btn-pad: 12px 24px; --input-pad: 12px 16px; --qr-size: 340px;
     --group-col: 560px; --group-card-min: 250px;
   }
   /* 带鱼屏的正确打开方式：房间分组横向分栏，每栏里再排 2 列设备。
-     否则每组只有 2~3 台设备却独占一整行，屏再宽也是大片空白。 */
+     否则每组只有 2~3 台设备却独占一整行，屏再宽也是大片空白。
+     栏宽/栏内列宽同样乘 --fs-scale，全屏态下分栏与卡片一起放大。 */
   #device-groups {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(var(--group-col), 1fr));
-    gap: var(--gap); align-items: start;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--group-col) * var(--fs-scale)), 1fr));
+    gap: calc(var(--gap) * var(--fs-scale)); align-items: start;
   }
   #device-groups .grid {
-    grid-template-columns: repeat(auto-fill, minmax(var(--group-card-min), 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--group-card-min) * var(--fs-scale)), 1fr));
+    gap: calc(10px * var(--fs-scale));
   }
   .group-title { margin-top: 0; }
 }
@@ -430,15 +484,17 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 @media (max-height: 780px) {
   :root {
     --card-h: 100px; --gap: 12px; --page-pad: 12px; --top-pad: 8px 20px;
-    --main-pad: 12px 16px; --group-gap: 10px;
+    --main-pad-y: 12px; --main-pad-x: 16px; --group-gap: 10px;
   }
 }
 .group-title { margin-top: var(--group-gap, 18px); }
 
 /* ===================== 全屏模式 =====================
    Fullscreen API 让 <html> 成为全屏元素，视口随之变成屏幕分辨率，
-   上面的宽度/高度断点照常生效；这里只做"铺满"和 UA 底色兜底。 */
-html[data-fs="1"] { --page-max: none; }
+   上面的宽度/高度断点照常生效；这里做"铺满"、卡片放大 50% 和 UA 底色兜底。
+   --fs-scale 只改一个因子，卡片系统的每个尺寸都在组件里乘它，
+   所以全屏后依然命中同一套分辨率档，只是在该档基础上整体放大 1.5 倍。 */
+html[data-fs="1"] { --page-max: none; --fs-scale: 1.5; }
 html:fullscreen { background: var(--bg); }
 html:-webkit-full-screen { background: var(--bg); }
 /* 全屏下顶栏贴边、按钮给足触控面积，避免内容铺满后顶栏显得局促 */
