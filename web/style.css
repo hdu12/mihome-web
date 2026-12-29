@@ -42,7 +42,8 @@
   --sub-font: 12px;
   --badge-font: 11px;
   --drawer-w: 420px;
-  --tab-pad: 7px 16px;
+  --tab-pad-y: 7px;
+  --tab-pad-x: 16px;
   --top-pad: 12px 16px;
   --main-pad-y: 14px;
   --main-pad-x: 16px;
@@ -54,6 +55,11 @@
      只作用于卡片系统，放在组件里做 calc(原值 * var(--fs-scale))，
      不直接覆盖同名变量（自定义属性引用自身会形成循环依赖，值会失效）。 */
   --fs-scale: 1;
+
+  /* 辅助 UI 层（标签页、筛选项、筛选统计、房间/分组名）的放大因子。
+     与 --fs-scale 相乘：正常态 1.5 倍，全屏态 1.5×1.5=2.25 倍，
+     即全屏下这批内容也在原全屏基础上再放大 50%。 */
+  --ui-scale: 1.5;
 
   /* 顶栏专用字号：按分辨率档的 --name-font 自动跟随，基准翻倍。
      6K 高分屏上品牌从 20px → 40px、按钮从 15px → 40px，
@@ -162,8 +168,16 @@ input[type="text"], input[type="time"], input[type="number"], select {
 input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px solid var(--primary); }
 
 .check {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: calc(13px * var(--fs-scale)); color: var(--muted); cursor: pointer;
+  display: inline-flex; align-items: center;
+  gap: calc(6px * var(--ui-scale) * var(--fs-scale));
+  font-size: calc(13px * var(--ui-scale) * var(--fs-scale));
+  color: var(--muted); cursor: pointer;
+}
+/* UA 默认复选框是 13px，文字放大后那个小方框会明显失衡 */
+.check input[type="checkbox"] {
+  width: calc(13px * var(--ui-scale) * var(--fs-scale));
+  height: calc(13px * var(--ui-scale) * var(--fs-scale));
+  flex: none; margin: 0;
 }
 
 /* 登录 */
@@ -176,23 +190,40 @@ input[type="text"]:focus, select:focus, input[type="time"]:focus { outline: 1px 
 .qr-frame svg, .qr-frame img { width: 100%; height: 100%; display: block; }
 
 /* 标签页 */
-.tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.tabs {
+  display: flex;
+  gap: calc(6px * var(--ui-scale) * var(--fs-scale));
+  margin-bottom: calc(14px * var(--ui-scale) * var(--fs-scale));
+}
 .tab {
   border: 1px solid transparent; background: transparent; color: var(--muted);
-  padding: var(--tab-pad); border-radius: 8px; cursor: pointer; font: inherit;
-  font-size: calc(var(--base-font) * var(--fs-scale));
+  padding: calc(var(--tab-pad-y) * var(--ui-scale) * var(--fs-scale))
+           calc(var(--tab-pad-x) * var(--ui-scale) * var(--fs-scale));
+  border-radius: calc(8px * var(--ui-scale) * var(--fs-scale));
+  cursor: pointer; font: inherit;
+  font-size: calc(var(--base-font) * var(--ui-scale) * var(--fs-scale));
 }
 .tab.active { background: var(--surface); border-color: var(--line); color: var(--text); }
 .tabpane { display: none; }
 .tabpane.active { display: block; }
 
 /* 筛选项多，窄屏必须能换行，否则会横向溢出把整页撑出滚动条 */
-.toolbar { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; padding: 0 2px; }
+.toolbar {
+  display: flex; flex-wrap: wrap;
+  gap: calc(8px * var(--ui-scale) * var(--fs-scale))
+       calc(16px * var(--ui-scale) * var(--fs-scale));
+  margin-bottom: calc(12px * var(--ui-scale) * var(--fs-scale));
+  padding: 0 2px;
+}
 
 /* 设备分组与卡片 */
 .group-title {
-  font-size: calc(13px * var(--fs-scale)); color: var(--muted); margin: 18px 0 8px;
-  padding-bottom: 6px; border-bottom: 1px solid var(--line);
+  font-size: calc(13px * var(--ui-scale) * var(--fs-scale));
+  color: var(--muted);
+  margin: calc(18px * var(--ui-scale) * var(--fs-scale)) 0
+          calc(8px * var(--ui-scale) * var(--fs-scale));
+  padding-bottom: calc(6px * var(--ui-scale) * var(--fs-scale));
+  border-bottom: 1px solid var(--line);
 }
 .grid {
   display: grid;
@@ -372,7 +403,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     --power-w: 80px;
     --sw-w: 52px; --sw-h: 30px; --sw-ball: 22px; --sw-travel: 22px; --sw-inset: 4px;
     --name-font: 14px; --sub-font: 11px; --badge-font: 10px;
-    --drawer-w: 100%; --tab-pad: 6px 10px; --top-pad: 10px 12px;
+    --drawer-w: 100%; --tab-pad-y: 6px; --tab-pad-x: 10px; --top-pad: 10px 12px;
     /* 手机竖屏顶栏放不下翻倍的字号，这里降到 1.5 倍避免挤成三行 */
     --top-font: calc(var(--name-font) * 1.5);
     --main-pad-y: 12px; --main-pad-x: 12px; --qr-size: 200px;
@@ -403,7 +434,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     --power-w: 108px;
     --sw-w: 64px; --sw-h: 36px; --sw-ball: 28px; --sw-travel: 28px; --sw-inset: 4px;
     --base-font: 15px; --name-font: 16px; --sub-font: 13px; --badge-font: 12px;
-    --drawer-w: 480px; --tab-pad: 8px 18px; --top-pad: 14px 20px;
+    --drawer-w: 480px; --tab-pad-y: 8px; --tab-pad-x: 18px; --top-pad: 14px 20px;
     --main-pad-y: 16px; --main-pad-x: 18px;
     --btn-pad: 8px 16px; --input-pad: 8px 12px; --qr-size: 260px;
   }
@@ -416,7 +447,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     --power-w: 116px;
     --sw-w: 68px; --sw-h: 40px; --sw-ball: 30px; --sw-travel: 28px; --sw-inset: 5px;
     --name-font: 17px; --sub-font: 13px; --badge-font: 12px;
-    --drawer-w: 520px; --tab-pad: 9px 20px; --top-pad: 16px 24px;
+    --drawer-w: 520px; --tab-pad-y: 9px; --tab-pad-x: 20px; --top-pad: 16px 24px;
     --main-pad-y: 18px; --main-pad-x: 20px;
     --btn-pad: 9px 18px; --input-pad: 9px 13px; --qr-size: 280px;
   }
@@ -429,7 +460,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     --power-w: 124px;
     --sw-w: 74px; --sw-h: 42px; --sw-ball: 32px; --sw-travel: 32px; --sw-inset: 5px;
     --base-font: 16px; --name-font: 18px; --sub-font: 14px; --badge-font: 13px;
-    --drawer-w: 560px; --tab-pad: 10px 24px; --top-pad: 18px 28px;
+    --drawer-w: 560px; --tab-pad-y: 10px; --tab-pad-x: 24px; --top-pad: 18px 28px;
     --main-pad-y: 20px; --main-pad-x: 22px;
     --btn-pad: 10px 20px; --input-pad: 10px 14px; --qr-size: 300px;
   }
@@ -442,7 +473,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     --power-w: 140px;
     --sw-w: 82px; --sw-h: 48px; --sw-ball: 36px; --sw-travel: 34px; --sw-inset: 6px;
     --base-font: 18px; --name-font: 20px; --sub-font: 15px; --badge-font: 14px;
-    --drawer-w: 640px; --tab-pad: 12px 28px; --top-pad: 20px 36px;
+    --drawer-w: 640px; --tab-pad-y: 12px; --tab-pad-x: 28px; --top-pad: 20px 36px;
     --main-pad-y: 22px; --main-pad-x: 26px;
     --btn-pad: 12px 24px; --input-pad: 12px 16px; --qr-size: 340px;
   }
@@ -459,7 +490,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     --power-w: 150px;
     --sw-w: 82px; --sw-h: 48px; --sw-ball: 36px; --sw-travel: 34px; --sw-inset: 6px;
     --base-font: 18px; --name-font: 20px; --sub-font: 15px; --badge-font: 14px;
-    --drawer-w: 720px; --tab-pad: 12px 28px; --top-pad: 16px 32px;
+    --drawer-w: 720px; --tab-pad-y: 12px; --tab-pad-x: 28px; --top-pad: 16px 32px;
     --main-pad-y: 20px; --main-pad-x: 24px;
     --btn-pad: 12px 24px; --input-pad: 12px 16px; --qr-size: 340px;
     --group-col: 560px; --group-card-min: 250px;
@@ -487,7 +518,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     --main-pad-y: 12px; --main-pad-x: 16px; --group-gap: 10px;
   }
 }
-.group-title { margin-top: var(--group-gap, 18px); }
+.group-title { margin-top: calc(var(--group-gap, 18px) * var(--ui-scale) * var(--fs-scale)); }
 
 /* ===================== 全屏模式 =====================
    Fullscreen API 让 <html> 成为全屏元素，视口随之变成屏幕分辨率，
@@ -538,7 +569,12 @@ html[data-fs="1"] #btn-fullscreen { border-color: var(--primary); color: var(--p
 
 /* 筛选统计：明确告诉用户有多少设备被筛掉了，避免"设备凭空少了"的困惑。
    空内容时整条收起，不留空白。 */
-.filter-hint { padding: 0 2px; margin: -6px 0 10px; }
+.filter-hint {
+  padding: 0 2px;
+  margin: -6px 0 calc(10px * var(--ui-scale) * var(--fs-scale));
+  /* 覆盖 .small 写死的 12px：筛选统计也属于这一层辅助 UI */
+  font-size: calc(12px * var(--ui-scale) * var(--fs-scale));
+}
 .filter-hint:empty { display: none; }
 
 /* 灯组标识：让"组"和"组内成员"在列表里可区分 */
